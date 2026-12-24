@@ -18,10 +18,11 @@
   #start { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 32px;
     align-items: center; justify-content: center; background: radial-gradient(circle at 50% 30%, #1b9a8a, #0d4a4a); }
   #logo { font-size: min(16vmin, 100px); }
-  #play { width: 32vmin; height: 32vmin; min-width: 120px; min-height: 120px; max-width: 190px; max-height: 190px;
-    border-radius: 50%; background: #ff8a3d; box-shadow: 0 8px 0 rgba(0,0,0,.25); }
-  #play:active { transform: translateY(4px); box-shadow: 0 4px 0 rgba(0,0,0,.25); }
-  #play svg { width: 45%; height: 45%; margin-left: 8%; fill: #fff; }
+  #buttons { display: flex; gap: 6vmin; }
+  .playBtn { width: 32vmin; height: 32vmin; min-width: 120px; min-height: 120px; max-width: 190px; max-height: 190px;
+    border-radius: 50%; background: #ff8a3d; box-shadow: 0 8px 0 rgba(0,0,0,.25); font-size: min(11vmin, 64px); letter-spacing: -.15em; }
+  .playBtn:active { transform: translateY(4px); box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  #play2 { background: #3d9bff; }
   #startStars { font-size: 28px; }
 
   /* ---------- game ---------- */
@@ -29,7 +30,23 @@
   #home { position: fixed; z-index: 3; top: calc(12px + env(safe-area-inset-top)); left: 12px;
     width: 56px; height: 56px; border-radius: 50%; background: rgba(0,0,0,.4); }
   #home svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-  #stars { position: fixed; z-index: 2; top: calc(22px + env(safe-area-inset-top)); right: 16px; font-size: 32px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+  #divider { position: fixed; z-index: 1; left: 50%; top: 0; bottom: 0; border-left: 4px dashed rgba(255,255,255,.35); display: none; }
+
+  /* one panel per player: the whole screen, or one half with two players */
+  .panel { position: fixed; z-index: 2; top: 0; bottom: 0; pointer-events: none; }
+  .stars { position: absolute; top: calc(22px + env(safe-area-inset-top)); right: 16px; font-size: 32px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+  .two .panel:first-child .stars { right: auto; left: 84px; }
+  .hint { position: absolute; left: 50%; top: 50%; transform: translateX(-50%); font-size: min(26vmin, 150px); display: none; animation: bob 1s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translate(-50%, -12px); } }
+  .won { position: absolute; left: 50%; top: 55%; transform: translateX(-50%); font-size: min(20vmin, 110px); white-space: nowrap; }
+  /* how many times so far: inside the card for one player, in each half for two */
+  .tally { display: flex; justify-content: center; gap: .12em; }
+  .tally i { font-style: normal; opacity: .25; filter: grayscale(1); }
+  .tally i.on { opacity: 1; filter: none; animation: pop .3s ease-out; }
+  @keyframes pop { 40% { transform: scale(1.5); } }
+  .panel .tally { position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    padding: .2em .4em; border-radius: 1em; background: #fff; border: 5px solid var(--color); font-size: min(11vh, 6.5vw, 64px); }
+  .panel .tally:empty { display: none; }
   #noMic { position: fixed; z-index: 2; right: 16px; top: calc(66px + env(safe-area-inset-top)); font-size: 22px; display: none; }
 
   /* The card is big because the child reads it from over 2 m away, but sits at the top so they still see themselves. */
@@ -40,7 +57,11 @@
   @keyframes cardIn { from { transform: translateX(-50%) scale(.6); opacity: 0; } }
   #card.good { background: #7be495; }
   #card.miss { background: #d5dbe0; }
-  #face { display: flex; align-items: center; justify-content: center; font-size: min(18vh, 36vw, 180px); padding-bottom: 18px; }
+  #face { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: min(18vh, 34vw, 180px); padding-bottom: 18px; }
+  #face .row { display: flex; align-items: center; justify-content: center; }
+  #face.counted .row { font-size: .72em; }
+  #face b { margin-left: .3em; }
+  #face .tally { font-size: .3em; margin-top: .3em; }
   #bar { position: absolute; left: 0; bottom: 0; height: 18px; width: 100%; background: #ff8a3d; transform-origin: left; }
 
   /* each move is acted out by its emoji */
@@ -53,21 +74,13 @@
   .duck .who { transform-origin: bottom; animation: duck 1s ease-in-out infinite; }
   @keyframes duck { 0%, 20% { transform: none; } 55%, 85% { transform: scale(1.1, .45); } }
   .arrow { font-size: .45em; margin-left: .2em; }
-  .clap { flex-direction: column; gap: .08em; }
-  .clap b { font-size: .85em; line-height: .95; }
-  .claps { font-size: .34em; display: flex; gap: .12em; }
-  .claps i { font-style: normal; opacity: .25; filter: grayscale(1); }
-  .claps i.on { opacity: 1; filter: none; animation: pop .3s ease-out; }
-  @keyframes pop { 40% { transform: scale(1.5); } }
+  .clap .who { animation: clap .5s ease-in-out infinite alternate; }
+  @keyframes clap { to { transform: scale(1.15); } }
 
   @media (orientation: landscape) and (max-height: 600px) {
     #card { top: 12px; height: 46vh; width: 46vw; }
-    #face { font-size: 26vh; }
+    #face { font-size: 27vh; }
   }
-
-  #hint { position: fixed; z-index: 2; left: 50%; top: 45%; transform: translateX(-50%);
-    font-size: min(26vmin, 150px); display: none; animation: bob 1s ease-in-out infinite; }
-  @keyframes bob { 50% { transform: translate(-50%, -12px); } }
 
   #loading { position: fixed; z-index: 4; inset: 0; display: none; pointer-events: none; align-items: center; justify-content: center;
     background: rgba(13,74,74,.85); font-size: 70px; }
@@ -85,16 +98,19 @@
 
 <div id="start">
   <div id="logo">👃🙌🦘👏</div>
-  <button id="play" aria-label="Play"><svg viewBox="0 0 32 32"><path d="M6 3l22 13L6 29z"/></svg></button>
+  <div id="buttons">
+    <button id="play1" class="playBtn" aria-label="One player">🧍</button>
+    <button id="play2" class="playBtn" aria-label="Two players">🧍🧍</button>
+  </div>
   <div id="startStars"></div>
 </div>
 
 <div id="game">
   <button id="home" aria-label="Back"><svg viewBox="0 0 32 32"><path d="M4 15L16 5l12 10M8 12v15h16V12"/></svg></button>
-  <div id="stars"></div>
+  <div id="divider"></div>
+  <div id="panels"></div>
   <div id="noMic">🎤✖️</div>
   <div id="card"><div id="face"></div><div id="bar"></div></div>
-  <div id="hint"></div>
 </div>
 <div id="loading"><span>🦘</span></div>
 
@@ -104,8 +120,8 @@
 // how far the child stands from the phone.
 const SLOWEST = 6000, FASTEST = 3000;     // time for one card
 const FASTER = 250, SLOWER = 500;         // change after a success / a miss
-const CLAP_EXTRA = 600;                   // extra time per clap
 const CLAP_WINDOW = 500;                  // a clap sound and "hands together" must be this close in time
+const CLAP_SWING = 0.12;                  // two players: how far the hands must close and open again for a clap
 const READY_MS = 1500;                    // stand in view this long before the first card
 const RESULT_MS = 900;
 const PARTY_EVERY = 10;                   // big celebration every N stars
@@ -118,73 +134,121 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const quantile = (arr, q) => [...arr].sort((a, b) => a - b)[Math.floor(q * (arr.length - 1))];
 
-let stars = load();
+let stars = load();          // saved one-player stars; two-player stars count from 0 each game
 function load() { try { return +localStorage.getItem('quick_moves_stars') || 0; } catch { return 0; } }
 function save() { try { localStorage.setItem('quick_moves_stars', stars); } catch {} }
 
 // ---------- moves ----------
 // `test(b)` looks at one body (see readBody); it must stay true for `hold` ms.
+// Counted moves have `max`: the card asks for 1..max times, and `rest(b)` must be seen between two of them.
+// `extra` = more time for each repeat, `icon` = what fills up while counting.
 const MOVES = {
   nose: { hold: 200, html: '<span class="hand">👉</span><span>👃</span>',
     test: b => [19, 20].some(k => dist(b.p[k], b.p[0]) < 0.33 * b.torso) },
-  up: { hold: 200, html: '<span>🙌</span>',
-    test: b => [[15, 13], [16, 14]].every(([wrist, elbow]) =>
-      b.p[0].y - b.p[wrist].y > 0.2 * b.torso && b.p[elbow].y - b.p[wrist].y > 0.25 * b.torso) },
   head: { hold: 200, html: '<span>🙆</span>',
     test: b => [19, 20].every(k => {
       const above = (b.p[0].y - b.p[k].y) / b.torso;
       return above > 0.05 && above < 0.75 && Math.abs(b.p[k].x - b.p[0].x) < 0.5 * b.torso;
     }) },
+  up: { hold: 100, max: 5, extra: 1200, icon: '🙌', html: '<span>🙌</span>',
+    test: b => [[15, 13], [16, 14]].every(([wrist, elbow]) =>
+      b.p[0].y - b.p[wrist].y > 0.2 * b.torso && b.p[elbow].y - b.p[wrist].y > 0.25 * b.torso),
+    rest: b => [15, 16].every(k => b.p[k].y > b.p[0].y) },          // both hands below the nose
   // both feet leave the floor and the whole body goes up (standing up from a squat moves no feet)
-  jump: { hold: 0, html: '<span class="who">🦘</span><span class="arrow">⬆️</span>',
-    test: b => b.footRise > 0.1 && b.hipRise > 0.1 && b.shoulderRise > 0.1 },
-  // much shorter than when standing
-  duck: { hold: 150, html: '<span class="who">🧍</span><span class="arrow">⬇️</span>',
-    test: b => b.height < 0.75 },
-  clap: { html: '' },   // counted by the microphone and the camera together, see clapHeard
+  jump: { hold: 0, max: 5, extra: 1000, icon: '🦘', html: '<span class="who">🦘</span><span class="arrow">⬆️</span>',
+    test: b => b.footRise > 0.1 && b.hipRise > 0.1 && b.shoulderRise > 0.1,
+    rest: b => b.footRise < 0.05 },
+  // much shorter than when standing. Only up to 3: five squats in a row is a lot for a small child
+  duck: { hold: 100, max: 3, extra: 1500, icon: '⬇️', html: '<span class="who">🧍</span><span class="arrow">⬇️</span>',
+    test: b => b.height < 0.78,
+    rest: b => b.height > 0.87 },
+  clap: { max: 5, extra: 600, icon: '👏', html: '<span class="who">👏</span>' },   // see "claps"
 };
 
 // ---------- body ----------
-let past = [];         // last 4 s of { t, foot, hip, shoulder, tall }
-let body = null;          // latest body, or null
-let bodySeen = 0;         // last time any body was seen
-let fullSeen = 0;         // last time it was seen head to feet
+// Each player: latest body, the last seconds of movement, stars, progress on this card, and their panel.
+let players = [];
+function makePlayers(n) {
+  $('game').className = n === 2 ? 'two' : '';
+  $('divider').style.display = n === 2 ? 'block' : 'none';
+  $('panels').innerHTML = '';
+  players = Array.from({ length: n }, (_, i) => {
+    const el = document.createElement('div');
+    el.className = 'panel';
+    el.style.left = i * 50 + '%';
+    el.style.width = 100 / n + '%';
+    const color = n === 1 ? '#ffd23d' : ['#ff8a3d', '#3d9bff'][i];
+    el.style.setProperty('--color', color);
+    el.innerHTML = '<div class="stars"></div><div class="hint"></div><div class="won"></div>' + (n === 2 ? '<div class="tally"></div>' : '');
+    $('panels').appendChild(el);
+    return { el, color, stars: n === 1 ? stars : 0, body: null,
+      past: [],                              // last 4 s of { t, foot, hip, shoulder, tall, torso }
+      bodySeen: -1e9, fullSeen: -1e9,        // last time any body / a body from head to feet was seen
+      togetherAt: -1e9, handGap: null,       // see "claps"
+      count: 0, armed: true, okSince: 0, done: false };
+  });
+  players.forEach(showStars);
+}
+function showStars(p) { p.el.querySelector('.stars').textContent = '⭐ ' + p.stars; }
 
 // Turn 33 landmarks into the few numbers the moves need. Standing position and height come from
 // the last seconds, so the child can wander around without a new calibration.
-function readBody(p, now) {
-  bodySeen = now;
-  if ([0, 11, 12, 23, 24].every(k => p[k].v > 0.5) && [27, 28].every(k => p[k].v > 0.4 && p[k].inside)) fullSeen = now;
+function readBody(pl, p, now) {
+  pl.bodySeen = now;
+  if ([0, 11, 12, 23, 24].every(k => p[k].v > 0.5) && [27, 28].every(k => p[k].v > 0.4 && p[k].inside)) pl.fullSeen = now;
 
   const sh = mid(p[11], p[12]), hip = mid(p[23], p[24]);
   const foot = Math.max(p[27].y, p[28].y);        // the lower ankle: one lifted leg is not a jump
-  past = past.filter(h => now - h.t < 4000);
-  past.push({ t: now, foot, hip: hip.y, shoulder: sh.y, tall: (p[27].y + p[28].y) / 2 - sh.y, torso: dist(sh, hip) });
+  const tall = (p[27].y + p[28].y) / 2 - sh.y;
+  pl.past = pl.past.filter(h => now - h.t < 4000);
+  pl.past.push({ t: now, foot, hip: hip.y, shoulder: sh.y, tall, torso: dist(sh, hip) });
 
-  const recent = past.filter(h => now - h.t < 2000);
+  const recent = pl.past.filter(h => now - h.t < 2000);
   const torso = quantile(recent.map(h => h.torso), 0.5);
+  // y grows downwards, so the 0.7 quantile is "standing" even while the child jumps again and again
+  const rise = (key, y) => (quantile(recent.map(h => h[key]), 0.7) - y) / torso;
   return { p, torso,
-    footRise: (quantile(recent.map(h => h.foot), 0.7) - foot) / torso,
-    hipRise: (quantile(recent.map(h => h.hip), 0.5) - hip.y) / torso,
-    shoulderRise: (quantile(recent.map(h => h.shoulder), 0.5) - sh.y) / torso,
-    height: ((p[27].y + p[28].y) / 2 - sh.y) / quantile(past.map(h => h.tall), 0.8),
-    // generous: on a slow phone the camera often misses the moment the palms touch
-    handsTogether: Math.min(dist(p[15], p[16]), dist(p[19], p[20])) < 0.75 * torso && p[15].y < hip.y && p[16].y < hip.y };
+    footRise: rise('foot', foot), hipRise: rise('hip', hip.y), shoulderRise: rise('shoulder', sh.y),
+    height: tall / quantile(pl.past.map(h => h.tall), 0.8),
+    handGap: Math.min(dist(p[15], p[16]), dist(p[19], p[20])) / torso,
+    handsUp: p[15].y < hip.y && p[16].y < hip.y };
 }
 
 // ---------- claps ----------
-let claps = 0, clapsWanted = 0, listening = false;
-let sounds = [];          // clap sounds not yet confirmed by the camera
-let togetherAt = -1e9;    // last time the hands were together
+// One player: the microphone counts, and the camera confirms the hands were near each other.
+// Two players: the microphone can't tell who clapped, so the camera counts each child's hands closing
+// and opening, and the microphone confirms there was a clap sound.
+let listening = false;
+let sounds = [];          // times of recent clap sounds; with one player only those not confirmed yet
 
-function clapHeard(now) { if (listening) { sounds.push(now); matchClaps(now); } }
-function matchClaps(now) {
+function clapHeard(now) { if (listening) sounds.push(now); }
+
+function watchHands(p, now) {           // once per camera frame
+  const b = p.body;
+  if (!b) return;
+  // generous: on a slow phone the camera often misses the moment the palms touch
+  if (b.handGap < 0.75 && b.handsUp) p.togetherAt = now;
+  if (players.length === 1) return;
+  // the hands closed by CLAP_SWING, then opened by CLAP_SWING = one clap
+  const h = p.handGap ??= { min: b.handGap, max: b.handGap, minAt: now, closing: false };
+  if (h.closing) {
+    if (b.handGap < h.min) { h.min = b.handGap; h.minAt = now; }
+    if (b.handGap > h.min + CLAP_SWING) {
+      if (h.min < 0.75 && b.handsUp && sounds.some(t => Math.abs(t - h.minAt) < CLAP_WINDOW)) p.count++;
+      h.closing = false; h.max = b.handGap;
+    }
+  } else {
+    h.max = Math.max(h.max, b.handGap);
+    if (b.handGap < h.max - CLAP_SWING) { h.closing = true; h.min = b.handGap; h.minAt = now; }
+  }
+}
+function matchClaps(now) {              // one player
+  const p = players[0];
   sounds = sounds.filter(t => {
-    if (Math.abs(t - togetherAt) > CLAP_WINDOW) return now - t < CLAP_WINDOW;  // the camera may lag: wait a little
-    claps++;
+    if (Math.abs(t - p.togetherAt) > CLAP_WINDOW) return now - t < CLAP_WINDOW;  // the camera may lag: wait a little
+    p.count++;
     return false;
   });
-  document.querySelectorAll('.claps i').forEach((el, i) => el.classList.toggle('on', i < claps));
 }
 
 // ---------- sound ----------
@@ -285,59 +349,82 @@ let lastVideoTime = -1;
 function track(now) {
   if (video.currentTime === lastVideoTime) return false;
   lastVideoTime = video.currentTime;
-  const lm = detector.detectForVideo(video, now).landmarks[0];
-  body = lm ? readBody(lm.map(toScreen), now) : null;
+  const found = detector.detectForVideo(video, now).landmarks.map(lm => lm.map(toScreen));
+  // with two players, whoever's hips are in the left half of the screen is player 1
+  const side = b => players.length === 1 ? 0 : +(mid(b[23], b[24]).x > innerWidth / 2);
+  players.forEach((p, i) => {
+    const b = found.find(b => side(b) === i);
+    p.body = b ? readBody(p, b, now) : null;
+    watchHands(p, now);
+  });
   return true;
 }
 
 // ---------- the game ----------
 // phase: 'ready' (stand in view) -> 'card' -> 'result' -> 'card' ...
 let playing = false, phase = '', elapsed = 0, lastFrame = 0;
-let move = '', timeLimit = SLOWEST, cardMs = 0, okSince = 0;
+let move = '', times = 1, timeLimit = SLOWEST, cardMs = 0;
 
 function setPhase(ph) { phase = ph; elapsed = 0; }
 
 function nextCard() {
   const options = Object.keys(MOVES).filter(m => m !== move && (m !== 'clap' || micOn));
-  showCard(options[Math.floor(rnd(0, options.length))], Math.floor(rnd(1, 6)));
+  const name = options[Math.floor(rnd(0, options.length))];
+  showCard(name, Math.floor(rnd(1, (MOVES[name].max || 1) + 1)));
 }
-function showCard(name, n) {
-  move = name;
-  okSince = 0;
-  cardMs = timeLimit;
-  $('face').className = name;
-  $('face').innerHTML = MOVES[name].html;
+function showCard(name, n = 1) {
+  const m = MOVES[name];
+  move = name; times = n;
+  cardMs = timeLimit + (m.max ? (name === 'clap' ? n : n - 1) * m.extra : 0);
   listening = name === 'clap';
-  if (listening) {
-    claps = 0; sounds = []; clapsWanted = n;
-    cardMs += n * CLAP_EXTRA;
-    $('face').innerHTML = `<b>${n}</b><div class="claps">${'<i>👏</i>'.repeat(n)}</div>`;
+  sounds = [];
+  for (const p of players) {
+    Object.assign(p, { count: 0, armed: true, okSince: 0, done: false, handGap: null });
+    p.el.querySelector('.won').textContent = '';
   }
+  $('face').className = name + (m.max ? ' counted' : '');
+  $('face').innerHTML = `<div class="row">${m.html}${m.max ? `<b>${n}</b>` : ''}</div>` +
+    (m.max && players.length === 1 ? '<div class="tally"></div>' : '');
+  document.querySelectorAll('.tally').forEach(el => el.innerHTML = m.max ? `<i>${m.icon}</i>`.repeat(n) : '');
   const card = $('card');
   card.style.display = 'flex';
   card.className = ''; void card.offsetWidth; card.className = 'in';
   setPhase('card');
 }
 
-function moveDone(now) {
-  if (move === 'clap') return claps >= clapsWanted;
-  if (!body || !MOVES[move].test(body)) { okSince = 0; return false; }
-  okSince ||= now;
-  return now - okSince >= MOVES[move].hold;
+// one camera frame of one player's work on the card
+function countMove(p, now) {
+  const m = MOVES[move], b = p.body;
+  if (!m.test || !b) return;                       // claps are counted by watchHands / matchClaps
+  if (!p.armed) { if (m.rest(b)) p.armed = true; return; }
+  if (!m.test(b)) { p.okSince = 0; return; }
+  p.okSince ||= now;
+  if (now - p.okSince >= m.hold) { p.count++; p.okSince = 0; p.armed = !m.rest; }
+}
+function showTally(p, i) {
+  const el = document.querySelectorAll('.tally')[i];
+  [...el?.children || []].forEach((dot, k) => dot.classList.toggle('on', k < p.count));
 }
 
-function finish(ok) {
+// two players: both can win the card, and the faster one gets two stars
+function win(p, i, first) {
+  p.done = true;
+  const n = players.length === 2 && first ? 2 : 1;
+  p.stars += n;
+  if (players.length === 1) { stars = p.stars; save(); }
+  else p.el.querySelector('.won').textContent = '⭐'.repeat(n);
+  showStars(p);
+  const party = Math.floor(p.stars / PARTY_EVERY) > Math.floor((p.stars - n) / PARTY_EVERY);
+  if (!listening || players.every(q => q.done)) party ? fanfare() : ding();   // stay silent while someone still claps
+  fly(party ? 20 : 3, i);
+}
+
+function endCard() {
   listening = false;
-  $('card').className = ok ? 'good' : 'miss';
-  if (ok) {
-    stars++; save();
-    $('stars').textContent = '⭐ ' + stars;
-    timeLimit = Math.max(FASTEST, timeLimit - FASTER);
-    if (stars % PARTY_EVERY) { ding(); fly(3); } else { fanfare(); fly(20); }
-  } else {
-    timeLimit = Math.min(SLOWEST, timeLimit + SLOWER);
-    blup();
-  }
+  const won = players.filter(p => p.done).length;
+  $('card').className = won ? 'good' : 'miss';
+  if (won === players.length) timeLimit = Math.max(FASTEST, timeLimit - FASTER);
+  if (!won) { timeLimit = Math.min(SLOWEST, timeLimit + SLOWER); blup(); }
   setPhase('result');
 }
 
@@ -347,23 +434,35 @@ function loop(now) {
   lastFrame = now;
   if (!playing) return;
   const newFrame = track(now);
-  if (body?.handsTogether && newFrame) togetherAt = now;
-  if (listening) matchClaps(now);
+  if (listening && players.length === 1) matchClaps(now);
 
-  // 🧍 "come where I can see you", 🦶 "step back, I can't see your feet"; the clock waits meanwhile
-  const lost = now - fullSeen > 1500;
-  $('hint').style.display = lost ? 'block' : 'none';
-  $('hint').textContent = now - bodySeen > 1500 ? '🧍' : '🦶';
+  // 🧍 "come where I can see you", 🦶 "step back, I can't see your feet"
+  const isLost = p => now - p.fullSeen > 1500;
+  for (const p of players) {
+    const hint = p.el.querySelector('.hint');
+    hint.style.display = isLost(p) && !p.done ? 'block' : 'none';
+    hint.textContent = now - p.bodySeen > 1500 ? '🧍' : '🦶';
+  }
+  // the clock waits only when nobody can play; the first card waits until everybody is there
+  const lost = players.every(isLost);
   $('card').style.visibility = lost ? 'hidden' : 'visible';
   if (!lost) elapsed += dt;
-  else if (phase === 'ready') elapsed = 0;
+  if (phase === 'ready' && players.some(isLost)) elapsed = 0;
 
   if (phase === 'ready') {
     if (elapsed > READY_MS) nextCard();
   } else if (phase === 'card') {
     $('bar').style.transform = `scaleX(${Math.max(0, 1 - elapsed / cardMs)})`;
-    if (!lost && newFrame && moveDone(now)) finish(true);
-    else if (elapsed > cardMs) finish(false);
+    if (!lost && newFrame) {
+      const first = !players.some(p => p.done);    // both in the same frame = both first
+      players.forEach((p, i) => {
+        if (p.done) return;
+        countMove(p, now);
+        showTally(p, i);
+        if (p.count >= times) win(p, i, first);
+      });
+    }
+    if (players.every(p => p.done) || elapsed > cardMs) endCard();
   } else if (elapsed > RESULT_MS) nextCard();
   draw();
 }
@@ -375,21 +474,24 @@ function draw() {
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, innerWidth, innerHeight);
-  if (!body) return;
-  ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.strokeStyle = '#ffd23d';
-  for (const [i, j] of BONES) {
-    const a = body.p[i], b = body.p[j];
-    if (a.v < 0.5 || b.v < 0.5) continue;
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  ctx.lineWidth = 8; ctx.lineCap = 'round';
+  for (const { body, color } of players) {
+    if (!body) continue;
+    ctx.strokeStyle = color;
+    for (const [i, j] of BONES) {
+      const a = body.p[i], b = body.p[j];
+      if (a.v < 0.5 || b.v < 0.5) continue;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
   }
 }
 
-function fly(n) {
+function fly(n, side) {        // over that player's part of the screen
   for (let i = 0; i < n; i++) {
     const el = document.createElement('div');
     el.className = 'fly';
     el.textContent = CHEERS[Math.floor(rnd(0, CHEERS.length))];
-    el.style.left = rnd(0, 90) + 'vw';
+    el.style.left = side * 50 + rnd(0, 90 / players.length) + 'vw';
     el.style.setProperty('--dx', rnd(-10, 10) + 'vw');
     el.style.setProperty('--t', rnd(1.2, 2.4) + 's');
     document.body.appendChild(el);
@@ -399,30 +501,31 @@ function fly(n) {
 
 // ---------- start / stop ----------
 function showStart() {
-  playing = false; listening = false; body = null;
+  playing = false; listening = false; players = [];
   $('game').style.display = 'none';
   $('loading').style.display = 'none';
   $('start').style.display = 'flex';
   $('startStars').textContent = '⭐ ' + stars;
   draw();
 }
-$('play').onclick = async () => {
+async function begin(n) {
   // iPhones: play sound even in silent mode, together with the microphone
   try { navigator.audioSession.type = 'play-and-record'; } catch {}
   initAudio();                                // sound must be unlocked by a tap on phones
   fanfare();
-  $('stars').textContent = '⭐ ' + stars;
+  makePlayers(n);
   $('card').style.display = 'none';
-  $('hint').style.display = 'none';
   $('start').style.display = 'none';
   $('game').style.display = 'block';
   if (!detector && !await startCamera()) return;
   if ($('game').style.display === 'none') return;   // went back while loading
-  timeLimit = SLOWEST; move = ''; past = [];
-  bodySeen = fullSeen = -1e9;
+  await detector.setOptions({ numPoses: n });
+  timeLimit = SLOWEST; move = '';
   setPhase('ready');
   playing = true;
-};
+}
+$('play1').onclick = () => begin(1);
+$('play2').onclick = () => begin(2);
 $('home').onclick = showStart;
 
 showStart();
